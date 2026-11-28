@@ -107,6 +107,13 @@ header{padding-top:calc(24px + env(safe-area-inset-top))}
 .inst .btn{flex:none;min-height:44px;padding:8px 14px}
 .inst .x2{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
 .bk{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sheet{overflow-x:hidden;touch-action:pan-y}
+#detail{z-index:9}
+.sheet form,.sheet .wrap{max-width:760px;overflow-x:clip}
+input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;margin:0}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+@media(max-width:600px){.g2>.fd{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -143,16 +150,16 @@ header{padding-top:calc(24px + env(safe-area-inset-top))}
     </fieldset>
     <fieldset><legend>1 · The setup</legend>
       <div class="g2">
-        <div><label for="sym">Symbol</label><input id="sym" placeholder="EURUSD, BTC, AAPL" autocapitalize="characters"></div>
+        <div><label for="sym">Symbol</label><input id="sym" placeholder="XAUUSD" autocapitalize="characters"></div>
         <div><label>Direction</label><div class="chips" id="dir"><button type="button" class="chip" data-v="long">Long</button><button type="button" class="chip" data-v="short">Short</button></div></div>
       </div>
       <div class="g2">
-        <div><label for="entryAt">Entered at</label><input id="entryAt" type="datetime-local"></div>
-        <div><label for="setup">Setup / strategy</label><input id="setup" list="setups" placeholder="Breakout, pullback…"><datalist id="setups"></datalist></div>
+        <div class="fd"><label for="entryAt">Entered at</label><input id="entryAt" type="datetime-local"></div>
+        <div class="fd"><label for="setup">Setup / strategy</label><input id="setup" list="setups" placeholder="Breakout, pullback…"><datalist id="setups"></datalist></div>
       </div>
       <label for="whyEntry">Why I entered</label><textarea id="whyEntry" placeholder="What did you see? Structure, confluence, trigger, timeframe…"></textarea>
       <div class="g2">
-        <div><label for="tf2">Timeframe</label><input id="tf2" placeholder="15m, 1H, D"></div>
+        <div><label for="tf2">Timeframe</label><select id="tf2"><option value="">Choose…</option><option>1m</option><option>3m</option><option>5m</option><option>15m</option><option>30m</option><option>1H</option><option>2H</option><option>4H</option><option>D</option><option>W</option><option>M</option></select></div>
         <div><label>Confidence</label><div class="chips" id="conf"></div></div>
       </div>
       <label>How I felt going in</label><div class="chips" id="emoB"></div>
@@ -184,7 +191,7 @@ header{padding-top:calc(24px + env(safe-area-inset-top))}
       <div class="chips" id="status"><button type="button" class="chip" data-v="open">Still open</button><button type="button" class="chip" data-v="closed">Closed</button></div>
       <div class="g2">
         <div><label for="exit">Exit price</label><input id="exit" type="number" step="any" inputmode="decimal"></div>
-        <div><label for="exitAt">Exited at</label><input id="exitAt" type="datetime-local"></div>
+        <div class="fd"><label for="exitAt">Exited at</label><input id="exitAt" type="datetime-local"></div>
         <div><label for="mae">Worst price against me</label><input id="mae" type="number" step="any" inputmode="decimal" placeholder="max adverse"></div>
         <div><label for="mfe">Best price in my favor</label><input id="mfe" type="number" step="any" inputmode="decimal" placeholder="max favorable"></div>
       </div>
@@ -211,9 +218,9 @@ header{padding-top:calc(24px + env(safe-area-inset-top))}
   <form class="wrap" style="padding-bottom:60px" onsubmit="return false">
     <p class="note" style="margin-top:16px">A setup you saw but didn't take. Log it, then come back to record what it would have made.</p>
     <div class="g2">
-      <div><label for="msym">Symbol</label><input id="msym" autocapitalize="characters"></div>
+      <div><label for="msym">Symbol</label><input id="msym" autocapitalize="characters" placeholder="XAUUSD"></div>
       <div><label>Direction</label><div class="chips" id="mdir"><button type="button" class="chip" data-v="long">Long</button><button type="button" class="chip" data-v="short">Short</button></div></div>
-      <div><label for="mAt">Seen at</label><input id="mAt" type="datetime-local"></div>
+      <div class="fd"><label for="mAt">Seen at</label><input id="mAt" type="datetime-local"></div>
       <div><label for="msetup">Setup</label><input id="msetup" list="setups"></div>
     </div>
     <label>Why I didn't take it</label><div class="chips" id="mreason"></div>
@@ -594,8 +601,10 @@ wirePhotos('file','#photos',()=>draft.photos);wirePhotos('mfile','#mphotos',()=>
 const F=['sym','entryAt','setup','whyEntry','tf2','entry','sl','tp','risk','whySl','whyTp','exit','exitAt','mae','mfe','pnl','lesson','nextRule'];
 function ckMsg(h){$('#ckMsg').innerHTML=h}
 function openForm(t){
-  draft=t?JSON.parse(JSON.stringify(t)):{id:newId('t'),dir:'long',status:'open',entryAt:nowLocal(),photos:[],events:[]};
+  draft=t?JSON.parse(JSON.stringify(t)):{id:newId('t'),sym:'XAUUSD',dir:'long',status:'open',entryAt:nowLocal(),photos:[],events:[]};
   draft.photos=draft.photos||[];draft.events=draft.events||[];
+  {const sel=$('#tf2'),v=draft.tf2||'';sel.querySelectorAll('option[data-x]').forEach(o=>o.remove());
+   if(v&&![...sel.options].some(o=>o.value===v)){const o=new Option(v,v);o.dataset.x=1;sel.add(o)}}
   F.forEach(k=>$('#'+k).value=draft[k]??'');
   ['dir','status','followed','conf','emoB','emoA'].forEach(k=>setChip(k,draft[k]));setChip('mist',draft.mist||[]);
   const rules=S().rules||[];$('#ckSet').hidden=!rules.length;chipGroup('ck',rules,true);setChip('ck',draft.checks||[]);ckMsg('');
@@ -634,7 +643,7 @@ $('#ckMsg').addEventListener('click',e=>{if(e.target.id==='ckForce')saveTrade(tr
 
 /* ---------- missed form ---------- */
 function openMissed(m,pre){
-  mdraft=m?JSON.parse(JSON.stringify(m)):{id:newId('m'),kind:'missed',dir:'long',seenAt:nowLocal(),photos:[],...(pre||{})};mdraft.photos=mdraft.photos||[];
+  mdraft=m?JSON.parse(JSON.stringify(m)):{id:newId('m'),kind:'missed',sym:'XAUUSD',dir:'long',seenAt:nowLocal(),photos:[],...(pre||{})};mdraft.photos=mdraft.photos||[];
   $('#msym').value=mdraft.sym||'';$('#mAt').value=mdraft.seenAt||'';$('#msetup').value=mdraft.setup||'';$('#mR').value=mdraft.r??'';$('#mnote').value=mdraft.note||'';
   setChip('mdir',mdraft.dir);setChip('mreason',mdraft.reason);$('#mDel').hidden=!m;$('#mDel').textContent='Delete';delete $('#mDel').dataset.sure;
   $('#mTitle').textContent=m?'Edit missed trade':'Missed trade';photosUI('#mphotos',mdraft.photos,'mfile');$('#mform').classList.add('on');$('#mform').scrollTop=0;
@@ -716,7 +725,12 @@ $('#inst').addEventListener('click',async e=>{
   catch(e){idb=null;loadLocal();setSync('Saved in this browser (limited storage)')}
   render();instUI();
   if(navigator.storage&&navigator.storage.persist){try{persistOK=await navigator.storage.persisted()||await navigator.storage.persist()}catch(e){}}
-  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    const had=!!navigator.serviceWorker.controller;let done=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;
+      if(anyOpen())toast('App updated. Close and reopen to use the new version.');else location.reload()});
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
 })();
 }
 </script>

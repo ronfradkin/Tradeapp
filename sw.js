@@ -1,7 +1,7 @@
 /* Trade Journal service worker: keeps the app shell cached so it opens offline.
    Strategy: serve from cache immediately, refresh the cache in the background
    (stale-while-revalidate). Bump VERSION to force a clean re-cache. */
-const VERSION = 'tj-v1';
+const VERSION = 'tj-v2';
 const SHELL = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
