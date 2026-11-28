@@ -1,7 +1,7 @@
 /* Trade Journal service worker: keeps the app shell cached so it opens offline.
    Strategy: serve from cache immediately, refresh the cache in the background
    (stale-while-revalidate). Bump VERSION to force a clean re-cache. */
-const VERSION = 'tj-v2';
+const VERSION = 'tj-v3';
 const SHELL = [
   './',
   './index.html',

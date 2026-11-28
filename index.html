@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Trade Journal</title>
 <meta name="description" content="Log every trade before you take it, review it after it closes.">
 <meta name="theme-color" content="#ff4a1c">
@@ -95,7 +95,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 6px;
 @media(max-width:600px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.cal i{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 /* ---- phone app additions ---- */
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+body,button,a,label,input,select,textarea{touch-action:manipulation}
 header{padding-top:calc(24px + env(safe-area-inset-top))}
 .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
 .sheet{overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
@@ -718,6 +719,10 @@ addEventListener('appinstalled',()=>{deferredInstall=null;instUI();toast('Instal
 $('#inst').addEventListener('click',async e=>{
   if(e.target.id==='instGo'&&deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;instUI()}
   if(e.target.id==='instX'){try{localStorage.setItem('tj.instHide','1')}catch(_){}instUI()}});
+
+/* ---------- no pinch zoom (iOS ignores user-scalable=no, so block its gesture events too; touch-action stops double-tap zoom) ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* ---------- start ---------- */
 (async()=>{
